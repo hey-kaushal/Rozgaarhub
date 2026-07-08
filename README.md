@@ -1,6 +1,6 @@
 # RozgaarHub 🚀
 
-A full-stack job portal for Delhi & NCR — built with Next.js 14, Spring Boot 3, PostgreSQL, JWT, and AWS S3.
+A full-stack job portal for Delhi & NCR — built with Next.js 14, Spring Boot 3, PostgreSQL, JWT, and AWS S3._______
 
 ---
 
