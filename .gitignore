@@ -1,0 +1,20 @@
+# ─── Frontend ─────────────────────────────────────────────
+frontend/node_modules/
+frontend/.next/
+frontend/.env.local
+frontend/out/
+frontend/build/
+
+# ─── Backend ──────────────────────────────────────────────
+backend/target/
+backend/.mvn/
+backend/*.jar
+backend/HELP.md
+
+# ─── General ──────────────────────────────────────────────
+.DS_Store
+*.log
+*.class
+.idea/
+.vscode/
+*.iml
