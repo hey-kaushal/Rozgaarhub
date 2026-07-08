@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: rozgaarhub-backend
+  namespace: rozgaarhub
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: rozgaarhub-backend
+
+  template:
+    metadata:
+      labels:
+        app: rozgaarhub-backend
+
+    spec:
+      containers:
+      - name: backend
+
+        image: kaushalx21/rozgaarhub-backend:latest
+
+        imagePullPolicy: Always
+
+        ports:
+        - containerPort: 8021
