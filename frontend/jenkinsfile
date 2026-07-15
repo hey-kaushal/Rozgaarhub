@@ -1,0 +1,108 @@
+pipeline {
+    agent any
+
+    environment {
+        IMAGE_NAME = "kaushalx21/rozgaarhub-frontend"
+        IMAGE_TAG = "${BUILD_NUMBER}"
+          NEXT_PUBLIC_API_URL = 'http://3.6.88.172:30081'
+    }
+
+    stages {
+
+        stage('Git Checkout') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/hey-kaushal/Rozgaarhub.git'
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                dir('frontend') {
+                    sh 'npm ci'
+                }
+            }
+        }
+
+        stage('Build Frontend') {
+            steps {
+                dir('frontend') {
+                    sh 'npm run build'
+                }
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                dir('frontend') {
+                    sh '''
+                    docker build -t $IMAGE_NAME:$IMAGE_TAG .
+                    '''
+                }
+            }
+        }
+
+        stage('Docker Login') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS'
+                )]) {
+                    sh '''
+                    echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+                    '''
+                }
+            }
+        }
+
+        stage('Push Docker Image') {
+            steps {
+                sh '''
+                docker push $IMAGE_NAME:$IMAGE_TAG
+
+                docker tag $IMAGE_NAME:$IMAGE_TAG $IMAGE_NAME:latest
+
+                docker push $IMAGE_NAME:latest
+                '''
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                sh '''
+                kubectl apply -f frontend/frontend-deployment.yaml
+                kubectl apply -f frontend/frontend-service.yaml
+
+                kubectl rollout restart deployment/rozgaarhub-frontend -n rozgaarhub
+
+                kubectl rollout status deployment/rozgaarhub-frontend -n rozgaarhub
+
+                kubectl get pods -n rozgaarhub
+
+                kubectl get svc -n rozgaarhub
+                '''
+            }
+        }
+
+        stage('Cleanup') {
+            steps {
+                sh '''
+                docker image rm $IMAGE_NAME:$IMAGE_TAG || true
+                docker image rm $IMAGE_NAME:latest || true
+
+                docker builder prune -af
+                docker image prune -af
+                docker container prune -f
+                docker volume prune -f
+                '''
+            }
+        }
+
+        stage('Clean Workspace') {
+            steps {
+                cleanWs()
+            }
+        }
+    }
+}
